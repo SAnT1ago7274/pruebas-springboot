@@ -10,8 +10,11 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 
 /** Las mismas pruebas se ejecutan en H2 y en PostgreSQL. */
+// @Transactional hace rollback despues de cada prueba, tambien de las heredadas
+@Transactional
 abstract class AbstractTransactionRepositoryTest {
     private static final Instant DESDE = Instant.parse("2026-12-01T00:00:00Z");
     private static final Instant HASTA = Instant.parse("2027-01-01T00:00:00Z");
