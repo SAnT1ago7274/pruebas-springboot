@@ -8,6 +8,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.serverError;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
@@ -17,7 +18,7 @@ import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.web.client.HttpServerErrorException;
-import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClientException;
 
 class PaymentClientWireMockTest {
     @RegisterExtension
@@ -53,6 +54,7 @@ class PaymentClientWireMockTest {
     void cortaPorTimeout() {
         wireMock.stubFor(post(urlEqualTo("/payments/authorize"))
                 .willReturn(okJson("{\"status\":\"APPROVED\"}").withFixedDelay(2000)));
-        assertThrows(ResourceAccessException.class, () -> client().authorize(request));
+        var error = assertThrows(RestClientException.class, () -> client().authorize(request));
+        assertInstanceOf(java.net.SocketTimeoutException.class, error.getMostSpecificCause());
     }
 }
